@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import ImageTicketPreview from "@/components/motion/ImageTicketPreview";
 import {
   NotebookPen,
   ArrowLeft,
@@ -33,6 +34,8 @@ import {
 const PAGE_SIZE = 50;
 
 export default function NotesPage() {
+  const reduced = useReducedMotion();
+  const [previewIndex,setPreviewIndex] = useState<number | null>(null);
   const [notes, setNotes] = useState<NoteSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -145,7 +148,7 @@ export default function NotesPage() {
 
   /* 图片新窗口查看大图 */
   const handleOpenImage = (image: NoteImage) => {
-    window.open(`/images/${encodeURIComponent(image.image_name)}`, "_blank");
+    setPreviewIndex(noteImages.findIndex(item=>item.id===image.id));
   };
 
   /* 下载图片 */
@@ -243,7 +246,6 @@ export default function NotesPage() {
               )}
 
               <div className="mt-6 pt-4 border-t border-white/[0.06]">
-                <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono mb-3">Content</p>
                 <div className="prose prose-invert prose-sm max-w-none text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">
                   {detail.content}
                 </div>
@@ -260,17 +262,18 @@ export default function NotesPage() {
                 </details>
               )}
 
+              <ImageTicketPreview images={noteImages.map(image=>({id:String(image.id),src:`/images/${encodeURIComponent(image.image_name)}`,title:detail.title,filename:image.image_name,layoutId:`note-image-${image.id}`}))} index={previewIndex} onIndexChange={setPreviewIndex} onClose={()=>setPreviewIndex(null)}/>
               {/* 配图区块：关联图片列表 + 生成入口 */}
               <div className="mt-6 pt-4 border-t border-white/[0.06]">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono flex items-center gap-1.5">
+                  <p className="text-xs text-gray-400 flex items-center gap-1.5">
                     <ImageIcon className="w-3 h-3" />
-                    Images
+                    配图
                   </p>
                   <button
                     onClick={() => handleGenerateImages(detail.id)}
                     disabled={imageGenerating || imageGenUnavailable}
-                    title={imageGenUnavailable ? "图片生成服务不可用（请检查 Playwright/Chromium 是否安装）" : "以本篇笔记标题与内容为素材生成配图"}
+                    title={imageGenUnavailable ? "图片生成服务暂不可用，请稍后重试或联系管理员" : "以本篇笔记标题与内容为素材生成配图"}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 transition disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {imageGenerating ? (
@@ -302,27 +305,26 @@ export default function NotesPage() {
                       <div
                         key={image.id}
                         className="group relative rounded-xl overflow-hidden border border-gray-900 hover:border-gray-700 transition cursor-pointer bg-black/20"
-                        onClick={() => handleOpenImage(image)}
-                        title={`${image.image_name}（点击新窗口查看大图）`}
+                        title={image.image_name}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <button type="button" className="block w-full" aria-label={`预览图片：${image.image_name}`} onClick={()=>handleOpenImage(image)}><motion.img layoutId={reduced ? undefined : `note-image-${image.id}`}
                           src={`/images/${encodeURIComponent(image.image_name)}`}
                           alt={image.image_name}
                           className="w-full aspect-[3/4] object-cover"
                           loading="lazy"
-                        />
-                        <div className="absolute inset-0 bg-black/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition flex items-center justify-center gap-2">
+                        /></button>
+                        <div className="absolute bottom-2 left-2 right-2 pointer-events-none opacity-100 sm:opacity-0 sm:group-hover:opacity-100 group-focus-within:opacity-100 transition flex items-center justify-center gap-2">
                           <button
-                            onClick={(e) => { e.stopPropagation(); handleOpenImage(image); }}
-                            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition"
+                            onClick={(e) => { e.stopPropagation(); window.open(`/images/${encodeURIComponent(image.image_name)}`, "_blank", "noopener,noreferrer"); }}
+                            className="pointer-events-auto p-2 rounded-xl bg-black/70 hover:bg-black/90 transition"
                             title="新窗口查看大图"
                           >
                             <ExternalLink className="w-4 h-4 text-gray-200" />
                           </button>
                           <button
                             onClick={(e) => { e.stopPropagation(); handleDownloadImage(image); }}
-                            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition"
+                            className="pointer-events-auto p-2 rounded-xl bg-black/70 hover:bg-black/90 transition"
                             title="下载图片"
                           >
                             <Download className="w-4 h-4 text-emerald-400" />
@@ -335,7 +337,7 @@ export default function NotesPage() {
                   <p className="text-xs text-gray-600 py-2">
                     {imageGenUnavailable
                       ? "配图生成服务当前不可用，可稍后重试或检查服务端环境"
-                      : "暂无配图，点击右上角「生成配图」以本篇笔记为素材生成"}
+                      : "暂无配图"}
                   </p>
                 )}
               </div>
@@ -387,23 +389,8 @@ export default function NotesPage() {
       <DevBanner />
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-        <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono mb-4">
-          My Notes
-        </p>
 
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-400/10 flex items-center justify-center">
-              <NotebookPen className="w-5 h-5 text-emerald-400" />
-            </div>
-            <div>
-              <h1 className="text-sm font-medium text-white">我的笔记</h1>
-              <p className="text-xs text-gray-600">
-                共 {total} 篇 · 生成笔记自动保存至此
-              </p>
-            </div>
-          </div>
-        </div>
+        <p className="text-sm text-gray-400 mb-6">共 {total} 篇</p>
 
         <AnimatePresence>
           {error && (
@@ -508,9 +495,7 @@ export default function NotesPage() {
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center py-16">
                 <NotebookPen className="w-12 h-12 text-gray-800 mx-auto mb-4" />
                 <p className="text-sm text-gray-600 mb-1">暂无笔记</p>
-                <p className="text-xs text-gray-700">
-                  前往内容创作生成笔记，生成成功后将自动保存到这里
-                </p>
+                <a href="/dashboard/create" className="inline-flex items-center gap-2 mt-4 px-4 py-2.5 rounded-xl bg-white/10 text-sm text-gray-200 hover:bg-white/15">生成第一篇笔记</a>
               </motion.div>
             )}
           </AnimatePresence>

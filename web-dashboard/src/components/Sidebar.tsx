@@ -22,7 +22,7 @@ const navItems = [
   { icon: FolderOpen, label: "文件库", href: "/dashboard/library" },
   { icon: Sparkles, label: "内容创作", href: "/dashboard/create" },
   { icon: NotebookPen, label: "我的笔记", href: "/dashboard/notes" },
-  { icon: Settings, label: "系统设置", href: "/dashboard/settings" },
+  { icon: Settings, label: "设置", href: "/dashboard/settings" },
 ];
 
 export default function Sidebar() {
@@ -35,7 +35,7 @@ export default function Sidebar() {
       <button
         onClick={() => setMobileOpen(!mobileOpen)}
         className="fixed top-4 left-4 z-50 md:hidden w-10 h-10 flex items-center justify-center bg-[#0c0c0e]/90 border border-gray-900 rounded-xl text-gray-400 hover:text-white transition cursor-pointer"
-        aria-label="Toggle menu"
+        aria-label={mobileOpen ? "关闭导航" : "打开导航"} aria-expanded={mobileOpen}
       >
         {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
       </button>
@@ -65,7 +65,7 @@ export default function Sidebar() {
         {/* Logo */}
         <div className="p-6 border-b border-gray-900">
           <Link href="/dashboard" className="flex items-center gap-3">
-            <img src="/brand/icon.svg?v=20261103-brand1" width={32} height={32} alt="" className="shrink-0 rounded-lg" />
+            <img src="/brand/icon.svg?v=20261126-mono1" width={32} height={32} alt="" className="shrink-0 rounded-lg" />
             <div>
               <div className="text-white font-bold text-sm tracking-wider font-mono">
                 播客手账
@@ -99,16 +99,7 @@ export default function Sidebar() {
           })}
         </nav>
 
-        <form method="post" action="/logout" className="px-4 pb-4"><button type="submit" className="w-full rounded-xl border border-gray-700 px-3 py-2 text-sm text-gray-300 hover:bg-white/5">退出登录</button></form><a href="/account" className="block px-6 pb-4 text-sm text-gray-300">我的 AI 模型</a>{/* Footer Status */}
-        <div className="p-4 border-t border-gray-900">
-          <p className="text-[9px] text-gray-700 tracking-widest font-mono uppercase">
-            ● System Active
-          </p>
-          <p className="text-[9px] text-gray-800 tracking-widest font-mono mt-1">
-            v1.0.0_stable
-          </p>
-        </div>
-      </motion.aside>
+        <form method="post" action="/logout" className="px-4 pb-4"><button type="submit" className="w-full rounded-xl border border-gray-700 px-3 py-2 text-sm text-gray-300 hover:bg-white/5">退出登录</button></form><a href="/account" className="block px-6 pb-4 text-sm text-gray-300">AI 模型</a>      </motion.aside>
     </>
   );
 }

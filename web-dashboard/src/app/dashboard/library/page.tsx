@@ -296,7 +296,7 @@ export default function LibraryPage() {
     if (errorDetail && errorDetail.length > 10) {
       return errorDetail;
     }
-    
+
     switch (category) {
       case "file_not_found":
         return "音频文件不存在或已被删除";
@@ -409,7 +409,7 @@ export default function LibraryPage() {
       saveTranscriptionTask(newTask);
     } catch (err: any) {
       const errorMsg = err.message || "未知错误";
-      const errorCategory = err.status === 404 ? "file_not_found" : 
+      const errorCategory = err.status === 404 ? "file_not_found" :
                            err.status === 413 ? "file_too_large" :
                            err.status === 415 ? "unsupported_format" :
                            err.status === 503 ? "server_busy" :
@@ -510,9 +510,6 @@ export default function LibraryPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono mb-4">
-          File Library
-        </p>
 
         {/* Stats */}
         <div className="mb-4 flex justify-end">

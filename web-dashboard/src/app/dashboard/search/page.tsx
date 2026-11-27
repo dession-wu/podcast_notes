@@ -299,14 +299,11 @@ export default function SearchPage() {
         transition={{ duration: 0.5 }}
         className="mb-8"
       >
-        <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono mb-4">
-          Podcast Search
-        </p>
         <div className="flex gap-3">
           <div className="flex-1 relative">
             <Search className="absolute left-4 top-3.5 w-4 h-4 text-gray-500" />
             <input
-              type="text"
+              type="text" aria-label="搜索播客"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}

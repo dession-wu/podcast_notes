@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import ImageTicketPreview from "@/components/motion/ImageTicketPreview";
 import {
   Image,
   Download,
@@ -37,6 +38,9 @@ const styleColors: Record<string, string> = {
 };
 
 export default function ImageGenerator() {
+  const reduced = useReducedMotion();
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
+  const openPreview = (job: ImageJob) => { setSelectedImage(job); setPreviewIndex(0); };
   const [jobs, setJobs] = useState<ImageJob[]>([]);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [formData, setFormData] = useState({
@@ -149,10 +153,8 @@ export default function ImageGenerator() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono">
-          Image Gallery
-        </p>
+      <div className="flex items-center justify-end">
+
         <button
           onClick={() => setShowGenerateModal(true)}
           className="flex items-center gap-2 px-4 py-2 bg-white text-black text-xs font-semibold rounded-full hover:bg-gray-100 transition cursor-pointer"
@@ -200,19 +202,19 @@ export default function ImageGenerator() {
               <h3 className="text-sm font-medium text-white mb-4">生成小红书图片</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="text-xs text-gray-500 mb-1.5 block">标题</label>
+                  <label htmlFor="image-title" className="text-xs text-gray-400 mb-1.5 block">标题</label>
                   <input
                     type="text"
-                    value={formData.title}
+                    id="image-title" value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     placeholder="笔记标题"
                     className="w-full bg-[#141416] border border-gray-800 rounded-xl py-2.5 px-4 text-sm text-white placeholder:text-gray-700 focus:outline-none focus:border-gray-600"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 mb-1.5 block">内容</label>
+                  <label htmlFor="image-content" className="text-xs text-gray-400 mb-1.5 block">内容</label>
                   <textarea
-                    value={formData.content}
+                    id="image-content" value={formData.content}
                     onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                     placeholder="笔记正文内容..."
                     rows={4}
@@ -221,20 +223,20 @@ export default function ImageGenerator() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-gray-500 mb-1.5 block">播客名称</label>
+                    <label htmlFor="image-podcastName" className="text-xs text-gray-400 mb-1.5 block">播客名称</label>
                     <input
                       type="text"
-                      value={formData.podcastName}
+                      id="image-podcastName" value={formData.podcastName}
                       onChange={(e) => setFormData({ ...formData, podcastName: e.target.value })}
                       placeholder="播客名称"
                       className="w-full bg-[#141416] border border-gray-800 rounded-xl py-2.5 px-4 text-sm text-white placeholder:text-gray-700 focus:outline-none focus:border-gray-600"
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-500 mb-1.5 block">单集标题</label>
+                    <label htmlFor="image-episodeTitle" className="text-xs text-gray-400 mb-1.5 block">单集标题</label>
                     <input
                       type="text"
-                      value={formData.episodeTitle}
+                      id="image-episodeTitle" value={formData.episodeTitle}
                       onChange={(e) => setFormData({ ...formData, episodeTitle: e.target.value })}
                       placeholder="单集标题"
                       className="w-full bg-[#141416] border border-gray-800 rounded-xl py-2.5 px-4 text-sm text-white placeholder:text-gray-700 focus:outline-none focus:border-gray-600"
@@ -242,18 +244,18 @@ export default function ImageGenerator() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 mb-1.5 block">标签（逗号分隔）</label>
+                  <label htmlFor="image-tags" className="text-xs text-gray-400 mb-1.5 block">标签（逗号分隔）</label>
                   <input
                     type="text"
-                    value={formData.tags}
+                    id="image-tags" value={formData.tags}
                     onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
                     placeholder="投资,理财,成长"
                     className="w-full bg-[#141416] border border-gray-800 rounded-xl py-2.5 px-4 text-sm text-white placeholder:text-gray-700 focus:outline-none focus:border-gray-600"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 mb-1.5 block">配色风格</label>
-                  <div className="flex gap-2">
+                  <p id="image-style-label" className="text-xs text-gray-400 mb-1.5">配色风格</p>
+                  <div role="group" aria-labelledby="image-style-label" className="flex gap-2">
                     {[
                       { value: "blue", label: "蓝紫", color: "bg-blue-500" },
                       { value: "green", label: "青绿", color: "bg-emerald-500" },
@@ -261,6 +263,7 @@ export default function ImageGenerator() {
                     ].map((s) => (
                       <button
                         key={s.value}
+                        aria-pressed={formData.style === s.value}
                         onClick={() => setFormData({ ...formData, style: s.value })}
                         className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs transition ${
                           formData.style === s.value
@@ -308,18 +311,19 @@ export default function ImageGenerator() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ delay: index * 0.05, duration: 0.4 }}
+              transition={{ delay: reduced ? 0 : Math.min(index * 0.06, .24), duration: reduced ? 0 : .26 }}
               className="bg-[#0c0c0e]/70 border border-gray-900 rounded-3xl overflow-hidden backdrop-blur-md hover:border-gray-800 transition group cursor-pointer"
             >
-              <div
-                className={`aspect-[3/4] bg-gradient-to-br ${
+              <button type="button"
+                aria-label={`预览图片：${job.title}`} disabled={job.status !== "completed"}
+                className={`w-full aspect-[3/4] bg-gradient-to-br ${
                   styleColors[job.result?.images?.[0] ? "blue" : job.status === "error" ? "purple" : "blue"]
                 } flex items-center justify-center relative`}
-                onClick={() => job.status === "completed" && setSelectedImage(job)}
+                onClick={() => job.status === "completed" && openPreview(job)}
               >
                 {job.status === "completed" && job.result?.images[0] && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/images/${encodeURIComponent(job.result.images[0].name)}`} alt={job.title} className="absolute inset-0 h-full w-full object-cover" />
+                  <motion.img layoutId={reduced ? undefined : `generated-${job.id}-${job.result.images[0].id}`} src={`/images/${encodeURIComponent(job.result.images[0].name)}`} alt={job.title} className="absolute inset-0 h-full w-full object-cover" />
                 )}
                 {job.status === "generating" ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/40">
@@ -335,7 +339,7 @@ export default function ImageGenerator() {
                     <CheckCircle className="w-4 h-4 text-emerald-400" />
                   </div>
                 )}
-              </div>
+              </button>
               <div className="p-4">
                 <h3 className="text-xs font-medium text-white truncate">{job.title}</h3>
                 {job.status === "error" && <p role="alert" className="mt-2 break-words text-xs text-red-400">{job.error || "生成失败，请重新生成"}</p>}
@@ -354,13 +358,15 @@ export default function ImageGenerator() {
                   <div className="flex items-center gap-1">
                     {job.status === "completed" && (
                       <button
-                        onClick={(e) => { e.stopPropagation(); setSelectedImage(job); }}
+                        aria-label={`预览并下载图片：${job.title}`}
+                        onClick={(e) => { e.stopPropagation(); openPreview(job); }}
                         className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition p-1.5 rounded-lg bg-white/5 hover:bg-white/10"
                       >
                         <Download className="w-3 h-3 text-gray-400" />
                       </button>
                     )}
                     <button
+                      aria-label={`移除生成记录：${job.title}`}
                       onClick={(e) => { e.stopPropagation(); removeJob(job.id); }}
                       className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition p-1.5 rounded-lg bg-white/5 hover:bg-white/10"
                     >
@@ -389,66 +395,15 @@ export default function ImageGenerator() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-16">
           <Image className="w-12 h-12 text-gray-800 mx-auto mb-4" />
           <p className="text-sm text-gray-600 mb-1">暂无生成的图片</p>
-          <p className="text-xs text-gray-700">点击右上角生成小红书图片</p>
+
         </motion.div>
       )}
 
-      {/* Preview Modal */}
-      <AnimatePresence>
-        {selectedImage && selectedImage.result && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
-            onClick={() => setSelectedImage(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.9 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.9 }}
-              className="relative max-h-[85vh] max-w-lg w-full overflow-y-auto rounded-3xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                aria-label="关闭图片预览"
-                onClick={() => setSelectedImage(null)}
-                className="sticky top-0 z-10 ml-auto flex rounded-full bg-black/80 p-2 text-gray-400 hover:text-white transition cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-              <div className="space-y-3">
-                {selectedImage.result.images.map((img) => (
-                  <div
-                    key={img.id}
-                    className="bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-3xl flex items-center justify-center aspect-[3/4] overflow-hidden"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`/images/${encodeURIComponent(img.name)}`}
-                      alt={img.name}
-                      className="w-full h-full object-contain"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).style.display = "none";
-                      }}
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="mt-4 flex items-center justify-between">
-                <h3 className="text-sm text-white">{selectedImage.title}</h3>
-                <button
-                  onClick={() => handleDownloadAll(selectedImage)}
-                  className="px-4 py-2 bg-white text-black text-xs font-semibold rounded-full flex items-center gap-2 hover:bg-gray-100 transition cursor-pointer"
-                >
-                  <Download className="w-3 h-3" />
-                  下载全部
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ImageTicketPreview
+        images={(selectedImage?.result?.images || []).map(img=>({id:String(img.id),src:`/images/${encodeURIComponent(img.name)}`,title:selectedImage?.title || img.name,filename:img.name,layoutId:`generated-${selectedImage?.id}-${img.id}`}))}
+        index={previewIndex} onIndexChange={setPreviewIndex} onClose={()=>setPreviewIndex(null)}
+        onDownloadAll={selectedImage ? ()=>handleDownloadAll(selectedImage):undefined}/>
+
     </div>
   );
 }

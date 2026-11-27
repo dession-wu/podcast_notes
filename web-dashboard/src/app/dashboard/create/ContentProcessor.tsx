@@ -208,11 +208,9 @@ export default function ContentProcessor() {
         <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
           <div className="mb-4 flex items-center gap-2">
             <FileText className="h-4 w-4 text-gray-500" />
-            <span className="font-mono text-xs uppercase tracking-widest text-gray-500">
-              Transcript Input
-            </span>
+            <label htmlFor="transcript-input" className="text-sm text-gray-300">转写文本</label>
           </div>
-          <textarea
+          <textarea id="transcript-input"
             disabled={isProcessing}
             value={transcript}
             onChange={(e) => setTranscript(e.target.value)}
@@ -282,9 +280,6 @@ export default function ContentProcessor() {
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.5, delay: 0.1 }}
       >
-        <p className="mb-4 font-mono text-[10px] uppercase tracking-widest text-gray-600">
-          Generated Note
-        </p>
 
         <AnimatePresence mode="wait">
           {note ? (
@@ -385,10 +380,7 @@ export default function ContentProcessor() {
             >
               <div className="text-center">
                 <Sparkles className="mx-auto mb-3 h-8 w-8 text-gray-700" />
-                <p className="text-sm text-gray-600">输入转录文本并点击生成</p>
-                <p className="mt-1 text-xs text-gray-700">
-                  或前往文件库选择音频自动转录
-                </p>
+                <p className="text-sm text-gray-400">生成后的笔记会显示在这里。</p>
               </div>
             </motion.div>
           )}

@@ -25,14 +25,7 @@ export default function SmartRecommendation({
   const [showSelector, setShowSelector] = useState(false);
 
   if (!recommendation) {
-    return (
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
-        <Wand2 className="mx-auto mb-3 h-6 w-6 text-white/30" />
-        <p className="text-sm text-white/50">
-          输入转录文本后，系统将智能推荐最适合的笔记风格
-        </p>
-      </div>
-    );
+    return <div className="space-y-3"><div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 px-4 py-3"><span className="text-sm text-gray-300">{getTemplateByAlias(selectedTemplate)?.name || '笔记风格'}</span><button type="button" disabled={disabled} aria-expanded={showSelector} onClick={()=>setShowSelector(!showSelector)} className="flex items-center gap-2 min-h-11 rounded-lg px-3 text-sm text-gray-300 hover:bg-white/5">更换风格<ChevronDown size={15} aria-hidden="true"/></button></div>{showSelector && <TemplateSelector selectedTemplate={selectedTemplate} onSelectTemplate={onSelectTemplate} disabled={disabled}/>}</div>;
   }
 
   const recommendedTemplate = getTemplateByAlias(recommendation.recommended_template);
@@ -59,9 +52,6 @@ export default function SmartRecommendation({
               系统推荐
             </span>
           </div>
-          <span className="text-xs text-white/40">
-            置信度 {Math.round(recommendation.confidence * 100)}%
-          </span>
         </div>
 
         {/* Template Info */}
@@ -75,12 +65,7 @@ export default function SmartRecommendation({
         </div>
 
         {/* Reason */}
-        <div className="mb-5 rounded-xl bg-white/5 p-3">
-          <p className="text-sm text-white/70">
-            <span className="text-amber-400/80">原因：</span>
-            {recommendation.reason}
-          </p>
-        </div>
+        <details className="mb-5 rounded-xl bg-white/5 px-3"><summary className="cursor-pointer min-h-11 flex items-center text-sm text-white/60">推荐依据</summary><p className="pb-3 text-sm text-white/70">{recommendation.reason}</p></details>
 
         {/* Actions */}
         <div className="flex items-center gap-3">

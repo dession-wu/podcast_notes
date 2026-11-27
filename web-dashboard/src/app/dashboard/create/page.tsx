@@ -29,9 +29,6 @@ export default function CreatePage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono mb-4">
-          Content Creation
-        </p>
 
         {/* Tabs */}
         <div className="flex gap-2 mb-6">

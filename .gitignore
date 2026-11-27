@@ -121,3 +121,11 @@ project.private.config.json
 # Generated coverage and local verification artifacts
 .coverage
 .coverage.*
+
+# Source synchronization: exclude generated and private artifacts
+.prerender/
+._*
+*.pdf
+*.sqlite*
+*.tsbuildinfo
+project.private.config.json

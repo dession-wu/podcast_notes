@@ -40,9 +40,9 @@ export default function LandingPage() {
     <div className={styles.landing}>
       <a href="#main" className={styles.skip}>跳到主要内容</a>
       <header className={`${styles.header} ${styles.container}`}>
-        <a href="/" className={styles.brand} aria-label="播客手账首页"><img src="/brand/icon.svg?v=20261103-brand1" width={34} height={34} alt="" className={styles.brandIcon} /><span>播客手账<small>PODCAST JOURNAL</small></span></a>
+        <a href="/" className={styles.brand} aria-label="播客手账首页"><img src="/brand/icon.svg?v=20261126-mono1" width={34} height={34} alt="" className={styles.brandIcon} /><span>播客手账<small>PODCAST JOURNAL</small></span></a>
         <nav aria-label="首页导航" className={styles.navigation}><a href="#features">适合谁用</a><a href="#workflow">如何使用</a><a href="#examples">输出示例</a></nav>
-        <a href="/login" className={styles.headerLogin}>登录 <ArrowRight size={15} aria-hidden="true" /></a>
+        <a href="/guest" className={styles.headerLogin}>游客体验</a><a href="/login" className={styles.headerLogin}>登录 <ArrowRight size={15} aria-hidden="true" /></a>
       </header>
 
       <main id="main">
@@ -78,7 +78,7 @@ export default function LandingPage() {
         <section className={`${styles.closing} ${styles.container}`} aria-labelledby="closing-title"><AudioLines size={34} strokeWidth={1.4} aria-hidden="true" /><h2 id="closing-title">下一期播客，留下一份好笔记。</h2><p>留下观点，整理思路，再用自己的方式表达。</p><a href="/register" className={styles.primary}>注册，创建第一份笔记 <ArrowRight size={17} aria-hidden="true" /></a></section>
       </main>
 
-      <footer className={`${styles.footer} ${styles.container}`}><div className={styles.footerBrand}><img src="/brand/icon.svg?v=20261103-brand1" width={24} height={24} alt="" />播客手账<span>听见，理解，留下。</span></div><div><a href="#workflow">使用流程</a><a href="#examples">模板示例</a><a href="/login">进入控制台</a></div><small>© 2026 播客手账</small></footer>
+      <footer className={`${styles.footer} ${styles.container}`}><div className={styles.footerBrand}><img src="/brand/icon.svg?v=20261126-mono1" width={24} height={24} alt="" />播客手账<span>听见，理解，留下。</span></div><div><a href="#workflow">使用流程</a><a href="#examples">模板示例</a><a href="/login">进入控制台</a></div><small>© 2026 播客手账</small></footer>
     </div>
   );
 }

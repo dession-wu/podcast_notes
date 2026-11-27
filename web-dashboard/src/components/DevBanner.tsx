@@ -1,72 +1,20 @@
 "use client";
-
-import { useState, useEffect } from "react";
-import { AlertTriangle, CheckCircle2, WifiOff } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { Loader2, WifiOff } from "lucide-react";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
-
 export default function DevBanner() {
-  const [backendStatus, setBackendStatus] = useState<"checking" | "connected" | "disconnected">("checking");
-
-  useEffect(() => {
-    const checkBackend = async () => {
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/health/`, {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        });
-        if (response.ok) {
-          setBackendStatus("connected");
-        } else {
-          setBackendStatus("disconnected");
-        }
-      } catch {
-        setBackendStatus("disconnected");
-      }
-    };
-
-    checkBackend();
-    const interval = setInterval(checkBackend, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  if (backendStatus === "connected") {
-    return (
-      <div className="bg-emerald-500/5 border border-emerald-500/10 rounded-2xl p-3 mb-6 flex items-start gap-3">
-        <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-        <div>
-          <p className="text-xs text-emerald-400 font-medium">服务已连接</p>
-          <p className="text-xs text-gray-500 mt-0.5">
-            后端已连接；转录与笔记生成仍需相应模型和服务配置。
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (backendStatus === "disconnected") {
-    return (
-      <div className="bg-red-500/5 border border-red-500/10 rounded-2xl p-3 mb-6 flex items-start gap-3">
-        <WifiOff className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
-        <div>
-          <p className="text-xs text-red-400 font-medium">服务未连接</p>
-          <p className="text-xs text-gray-500 mt-0.5">
-            无法连接后端，请检查服务与网络配置后重试。
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="bg-amber-500/5 border border-amber-500/10 rounded-2xl p-3 mb-6 flex items-start gap-3">
-      <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
-      <div>
-        <p className="text-xs text-amber-400 font-medium">检查连接状态...</p>
-        <p className="text-xs text-gray-500 mt-0.5">
-          正在检查后端服务状态
-        </p>
-      </div>
-    </div>
-  );
+  const [status,setStatus]=useState<"checking"|"connected"|"disconnected">("checking");
+  const active=useRef(false),pending=useRef(false);
+  const check=useCallback(async()=>{
+    if(pending.current)return;
+    pending.current=true;setStatus("checking");
+    try{const response=await fetch(`${API_BASE_URL}/api/health/`,{signal:AbortSignal.timeout(10000)});if(active.current)setStatus(response.ok?"connected":"disconnected");}
+    catch{if(active.current)setStatus("disconnected");}
+    finally{pending.current=false;}
+  },[]);
+  useEffect(()=>{active.current=true;void check();const timer=setInterval(()=>void check(),30000);return()=>{active.current=false;clearInterval(timer);};},[check]);
+  if(status==="connected")return null;
+  if(status==="checking")return <p role="status" className="flex items-center gap-2 mb-6 text-xs text-gray-400"><Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true"/>正在连接服务…</p>;
+  return <div role="alert" className="flex items-center gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-3 mb-6 text-sm text-red-300"><WifiOff className="w-4 h-4 shrink-0" aria-hidden="true"/><span className="flex-1">暂时无法连接服务。</span><button type="button" onClick={()=>void check()} className="min-h-11 px-3 rounded-lg hover:bg-red-500/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-300">重试</button></div>;
 }

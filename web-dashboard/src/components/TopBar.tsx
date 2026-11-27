@@ -1,8 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useState, useCallback } from "react";
-import { Moon, Bell, User, ChevronLeft, ChevronRight } from "lucide-react";
+import { Settings, ChevronLeft, ChevronRight } from "lucide-react";
 
 const routeLabels: Record<string, string> = {
   "/dashboard": "概览",
@@ -12,7 +13,7 @@ const routeLabels: Record<string, string> = {
   "/dashboard/content": "内容提炼",
   "/dashboard/images": "图片生成",
   "/dashboard/publish": "发布管理",
-  "/dashboard/settings": "系统设置",
+  "/dashboard/settings": "设置",
   "/dashboard/library": "文件库",
   "/dashboard/create": "内容创作",
   "/dashboard/notes": "我的笔记",
@@ -20,7 +21,7 @@ const routeLabels: Record<string, string> = {
 
 export default function TopBar() {
   const pathname = usePathname();
-  const label = routeLabels[pathname] || "Dashboard";
+  const label = routeLabels[pathname] || "播客手账";
 
   const [canGoBack, setCanGoBack] = useState(false);
   const [canGoForward, setCanGoForward] = useState(false);
@@ -91,25 +92,11 @@ export default function TopBar() {
 
         {/* Breadcrumb */}
         <div>
-          <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono mb-0.5">
-            Dashboard
-          </p>
           <h1 className="text-white font-semibold text-lg">{label}</h1>
         </div>
       </div>
 
-      {/* Actions */}
-      <div className="flex items-center gap-1 sm:gap-3">
-        <button className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 border border-white/5 text-gray-500 hover:text-gray-300 hover:bg-white/10 transition cursor-pointer">
-          <Bell className="w-4 h-4" />
-        </button>
-        <button className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 border border-white/5 text-gray-500 hover:text-gray-300 hover:bg-white/10 transition cursor-pointer">
-          <Moon className="w-4 h-4" />
-        </button>
-        <button className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 border border-white/5 text-gray-500 hover:text-gray-300 hover:bg-white/10 transition cursor-pointer">
-          <User className="w-4 h-4" />
-        </button>
-      </div>
+      <Link href="/dashboard/settings" aria-label="打开设置" title="设置" className="w-11 h-11 flex items-center justify-center rounded-xl bg-white/5 border border-white/5 text-gray-400 hover:text-white hover:bg-white/10 transition"><Settings className="w-4 h-4" aria-hidden="true"/></Link>
     </header>
   );
 }

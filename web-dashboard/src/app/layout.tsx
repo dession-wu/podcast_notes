@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "../components/motion/motion.css";
 
 /*
  * 说明: 原实现使用 next/font/google 的 Noto Sans SC。
@@ -10,8 +11,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   icons: {
-    icon: [{ url: "/brand/icon.svg?v=20261103-brand1", type: "image/svg+xml" }, { url: "/favicon.ico?v=20261103-brand1" }],
-    apple: "/brand/icon-180.png",
+    icon: [{ url: "/brand/icon.svg?v=20261126-mono1", type: "image/svg+xml" }, { url: "/favicon.ico?v=20261126-mono1" }],
+    apple: "/brand/icon-180.png?v=20261126-mono1",
   },
   title: "播客手账 · 转写与内容整理",
   description: "播客转小红书图文的一站式自动化工具",

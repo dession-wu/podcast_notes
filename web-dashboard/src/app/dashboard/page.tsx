@@ -319,9 +319,6 @@ export default function DashboardPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono mb-4">
-          Overview
-        </p>
 
         {/* Loading State */}
         {loading && (
@@ -346,7 +343,7 @@ export default function DashboardPage() {
               className="bg-[#0c0c0e]/70 border border-gray-900 rounded-2xl p-5 backdrop-blur-md"
             >
               <p className="text-2xl font-bold text-white mb-1">{stat.value}</p>
-              <p className="text-[10px] text-gray-600">{stat.label}</p>
+              <p className="text-xs text-gray-400">{stat.label}</p>
               {stat.active && (
                 <p className="text-[10px] text-amber-400 mt-1 flex items-center gap-1">
                   <Loader2 className="w-3 h-3 animate-spin" />
@@ -543,9 +540,6 @@ export default function DashboardPage() {
 
         {/* Quick Actions */}
         <div className="mb-8">
-          <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono mb-4">
-            Quick Actions
-          </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {quickActions.map((action, index) => (
               <motion.div
@@ -556,21 +550,18 @@ export default function DashboardPage() {
               >
                 <Link
                   href={action.href}
-                  className="block bg-[#0c0c0e]/70 border border-gray-900 rounded-2xl p-5 backdrop-blur-md hover:border-gray-700 transition group"
+                  className="flex items-center gap-4 bg-[#0c0c0e]/70 border border-gray-900 rounded-2xl p-5 backdrop-blur-md hover:border-gray-700 transition group"
                 >
                   <div
-                    className={`w-10 h-10 rounded-xl ${action.bg} flex items-center justify-center mb-3`}
+                    className={`w-10 h-10 rounded-xl ${action.bg} flex items-center justify-center shrink-0`}
                   >
                     <action.icon className={`w-5 h-5 ${action.color}`} />
                   </div>
-                  <h3 className="text-sm font-medium text-white mb-1">
+                  <h3 className="flex-1 text-sm font-medium text-white">
                     {action.label}
                   </h3>
-                  <p className="text-xs text-gray-600 mb-3">
-                    {action.description}
-                  </p>
                   <div className="flex items-center gap-1 text-[10px] text-gray-500 group-hover:text-white transition">
-                    <span>前往</span>
+
                     <ArrowRight className="w-3 h-3" />
                   </div>
                 </Link>
@@ -579,22 +570,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Tips */}
-        {!loading && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8, duration: 0.5 }}
-          className="bg-[#0c0c0e]/70 border border-gray-900 rounded-2xl p-5 backdrop-blur-md"
-        >
-          <p className="text-xs text-gray-500 mb-2">使用提示</p>
-          <div className="space-y-2 text-xs text-gray-600">
-            <p>1. 在「播客搜索」中搜索并下载感兴趣的播客音频</p>
-            <p>2. 在「文件库」中管理所有下载和转录的文件</p>
-            <p>3. 在「内容创作」中使用 AI 生成小红书风格笔记和图片</p>
-          </div>
-        </motion.div>
-        )}
         </>
         )}
       </motion.div>

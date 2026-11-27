@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { safeAuthNext } from "@/lib/authNavigation";
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const [authenticated, setAuthenticated] = useState(false);
   useEffect(() => {
@@ -7,9 +8,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     const verify = async () => {
       try {
         const response = await fetch("/auth/session", { credentials: "same-origin", cache: "no-store" });
-        if (response.status !== 204) { window.location.replace("/login"); return; }
+        if (response.status !== 204) { window.location.replace("/login?next=" + encodeURIComponent(safeAuthNext(window.location.pathname))); return; }
         if (active) setAuthenticated(true);
-      } catch { window.location.replace("/login"); }
+      } catch { window.location.replace("/login?next=" + encodeURIComponent(safeAuthNext(window.location.pathname))); }
     };
     void verify();
     window.addEventListener("focus", verify);

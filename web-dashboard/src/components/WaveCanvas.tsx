@@ -23,8 +23,7 @@ export default function WaveCanvas({ className = "" }: WaveCanvasProps) {
     }
 
     resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-    setTimeout(resizeCanvas, 100);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const opt = {
       density: 2.5,
@@ -95,13 +94,28 @@ export default function WaveCanvas({ className = "" }: WaveCanvasProps) {
         }
       }
 
-      animationRef.current = requestAnimationFrame(draw);
+      if (!reducedMotion.matches && !document.hidden) {
+        animationRef.current = requestAnimationFrame(draw);
+      }
     }
 
-    draw();
+    function updateMotion() {
+      cancelAnimationFrame(animationRef.current);
+      if (!document.hidden) draw();
+    }
+    function handleResize() {
+      resizeCanvas();
+      updateMotion();
+    }
+    updateMotion();
+    window.addEventListener('resize', handleResize);
+    reducedMotion.addEventListener('change', updateMotion);
+    document.addEventListener('visibilitychange', updateMotion);
 
     return () => {
-      window.removeEventListener("resize", resizeCanvas);
+      window.removeEventListener("resize", handleResize);
+      reducedMotion.removeEventListener('change', updateMotion);
+      document.removeEventListener('visibilitychange', updateMotion);
       if (animationRef.current) {
         cancelAnimationFrame(animationRef.current);
       }
